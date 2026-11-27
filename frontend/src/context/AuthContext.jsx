@@ -3,43 +3,52 @@ import { createContext, useState } from "react";
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(() => {
+    const savedUser = localStorage.getItem("user");
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
 
-    const [user, setUser] = useState(null);
+  const [token, setToken] = useState(() =>
+    localStorage.getItem("token")
+  );
 
-    const [token, setToken] = useState(
-        localStorage.getItem("token")
-    );
+  const login = (userData, userToken) => {
+    setUser(userData);
+    setToken(userToken);
 
-    const login = (userData, userToken) => {
+    localStorage.setItem("token", userToken);
+    localStorage.setItem("user", JSON.stringify(userData));
 
-        setUser(userData);
-        setToken(userToken);
+    const userId = userData?._id || userData?.id;
 
-        localStorage.setItem("token", userToken);
-    };
+    if (userId) {
+      localStorage.setItem("userId", userId);
+    }
+  };
 
-    const logout = () => {
+  const logout = () => {
+    setUser(null);
+    setToken(null);
 
-        setUser(null);
-        setToken(null);
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("userId");
+  };
 
-        localStorage.removeItem("token");
-    };
-
-    return (
-        <AuthContext.Provider
-            value={{
-                user,
-                setUser,
-                token,
-                setToken,
-                login,
-                logout
-            }}
-        >
-            {children}
-        </AuthContext.Provider>
-    );
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        setUser,
+        token,
+        setToken,
+        login,
+        logout,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
 };
 
 export default AuthContext;

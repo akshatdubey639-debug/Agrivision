@@ -1,6 +1,5 @@
-const express = require("express");
-const authMiddleware = require("../middleware/auth.middleware");
 
+const express = require("express");
 const router = express.Router();
 
 const {
@@ -8,8 +7,10 @@ const {
     getDiseaseHistory
 } = require("../controller/disease.controller");
 
+const authMiddleware = require("../middleware/auth.middleware");
 const upload = require("../middleware/upload.middleware");
 
+// Disease detection
 router.post(
     "/detect",
     authMiddleware,
@@ -17,6 +18,11 @@ router.post(
     detectDiseaseController
 );
 
-router.get("/history/:userId", getDiseaseHistory);
+// Logged-in user's disease history
+router.get(
+    "/history",
+    authMiddleware,
+    getDiseaseHistory
+);
 
 module.exports = router;

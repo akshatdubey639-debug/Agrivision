@@ -3,46 +3,42 @@ const User = require("../model/User.model");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 
-
 // ================= REGISTER =================
 
 const registeruser = async (req, res) => {
-    console.log("Request body:", req.body);
-
     try {
         const { username, email, password, phone, avatar } = req.body;
 
-        // Check required fields
         if (!username || !email || !password) {
             return res.status(400).json({
                 success: false,
-                message: "Username, password and email are required"
+                message: "Username, email and password are required"
             });
         }
 
-        // Check existing user
-        const existinguser = await User.findOne({ email });
+        const normalizedEmail = email.trim().toLowerCase();
 
-        if (existinguser) {
+        const existingUser = await User.findOne({
+            email: normalizedEmail
+        });
+
+        if (existingUser) {
             return res.status(409).json({
                 success: false,
                 message: "User already exists"
             });
         }
 
-        // Hash password
-        const hashedpassword = await bcrypt.hash(password, 10);
+        const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create user
         const user = await User.create({
             username,
-            email,
+            email: normalizedEmail,
             phone,
-            password: hashedpassword,
+            password: hashedPassword,
             avatar
         });
 
-        // Response
         return res.status(201).json({
             success: true,
             message: "User registered successfully",
@@ -53,9 +49,8 @@ const registeruser = async (req, res) => {
                 phone: user.phone
             }
         });
-
     } catch (error) {
-        console.error("Register error:", error);
+        console.error("Register error:", error.message);
 
         return res.status(500).json({
             success: false,
@@ -64,15 +59,12 @@ const registeruser = async (req, res) => {
     }
 };
 
-
 // ================= LOGIN =================
 
 const loginuser = async (req, res) => {
-
     try {
         const { email, password } = req.body;
 
-        // Check required fields
         if (!email || !password) {
             return res.status(400).json({
                 success: false,
@@ -80,8 +72,13 @@ const loginuser = async (req, res) => {
             });
         }
 
-        // Find user
-        const user = await User.findOne({ email });
+        const normalizedEmail = email.trim().toLowerCase();
+
+        const user = await User.findOne({
+            email: normalizedEmail
+        });
+
+        console.log("Login: user found =", Boolean(user));
 
         if (!user) {
             return res.status(400).json({
@@ -90,11 +87,12 @@ const loginuser = async (req, res) => {
             });
         }
 
-        // Compare password
         const isPassword = await bcrypt.compare(
             password,
             user.password
         );
+
+        console.log("Login: password matched =", isPassword);
 
         if (!isPassword) {
             return res.status(400).json({
@@ -103,31 +101,31 @@ const loginuser = async (req, res) => {
             });
         }
 
-        // Generate JWT
+        if (!process.env.JWT_SECRET) {
+            throw new Error("JWT_SECRET is missing from .env");
+        }
+
         const token = jwt.sign(
             {
                 userId: user._id,
                 email: user.email
             },
             process.env.JWT_SECRET,
-            {
-                expiresIn: "7d"
-            }
+            { expiresIn: "7d" }
         );
 
-        // Response
         return res.status(200).json({
             success: true,
             message: "Login successful",
             token,
             user: {
                 id: user._id,
-                email: user.email
+                email: user.email,
+                username: user.username
             }
         });
-
     } catch (error) {
-        console.error("Login error:", error);
+        console.error("Login error:", error.message);
 
         return res.status(500).json({
             success: false,
@@ -136,16 +134,12 @@ const loginuser = async (req, res) => {
     }
 };
 
-
 // ================= FORGOT PASSWORD =================
 
 const forgotPassword = async (req, res) => {
-
     try {
-
         const { email } = req.body;
 
-        // Check email
         if (!email) {
             return res.status(400).json({
                 success: false,
@@ -153,8 +147,9 @@ const forgotPassword = async (req, res) => {
             });
         }
 
-        // Find user
-        const user = await User.findOne({ email });
+        const user = await User.findOne({
+            email: email.trim().toLowerCase()
+        });
 
         if (!user) {
             return res.status(400).json({
@@ -163,48 +158,37 @@ const forgotPassword = async (req, res) => {
             });
         }
 
-        // Generate reset token
         const resetToken = crypto.randomBytes(32).toString("hex");
 
-        // Token expiry - 15 minutes
-        const resetPasswordExpires = new Date(
+        user.resetPasswordToken = resetToken;
+        user.resetPasswordExpires = new Date(
             Date.now() + 15 * 60 * 1000
         );
 
-        // Save token and expiry
-        user.resetPasswordToken = resetToken;
-        user.resetPasswordExpires = resetPasswordExpires;
-
         await user.save();
 
-        // Response
         return res.status(200).json({
             success: true,
             message: "Reset token generated",
-            resetToken: resetToken,
-            expireAt: resetPasswordExpires
+            resetToken,
+            expireAt: user.resetPasswordExpires
         });
-
     } catch (error) {
+        console.error("Forgot password error:", error.message);
 
         return res.status(500).json({
             success: false,
-            message: "Something went wrong",
-            error: error.message
+            message: "Something went wrong"
         });
     }
 };
 
-
 // ================= RESET PASSWORD =================
 
 const resetPassword = async (req, res) => {
-
     try {
-
         const { token, newPassword } = req.body;
 
-        // Check required fields
         if (!token || !newPassword) {
             return res.status(400).json({
                 success: false,
@@ -212,40 +196,21 @@ const resetPassword = async (req, res) => {
             });
         }
 
-        // Find user using reset token
         const user = await User.findOne({
-            resetPasswordToken: token
+            resetPasswordToken: token,
+            resetPasswordExpires: { $gt: new Date() }
         });
 
-        // Invalid token
         if (!user) {
             return res.status(400).json({
                 success: false,
-                message: "Invalid reset token"
+                message: "Invalid or expired reset token"
             });
         }
 
-        // Check token expiry
-        if (
-            !user.resetPasswordExpires ||
-            user.resetPasswordExpires < new Date()
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Token is expired"
-            });
-        }
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
 
-        // Hash new password
-        const hashedPassword = await bcrypt.hash(
-            newPassword,
-            10
-        );
-
-        // Update password
         user.password = hashedPassword;
-
-        // Remove reset token
         user.resetPasswordToken = null;
         user.resetPasswordExpires = null;
 
@@ -255,17 +220,15 @@ const resetPassword = async (req, res) => {
             success: true,
             message: "Password reset successfully"
         });
-
     } catch (error) {
+        console.error("Reset password error:", error.message);
 
         return res.status(500).json({
             success: false,
-            message: "Something went wrong",
-            error: error.message
+            message: "Something went wrong"
         });
     }
 };
-
 
 // ================= EXPORT =================
 

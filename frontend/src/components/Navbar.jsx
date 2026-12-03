@@ -1,176 +1,94 @@
-import { Link, NavLink, useNavigate } from "react-router-dom";
-import { useContext, useState } from "react";
+
+import { Link, useNavigate } from "react-router-dom";
+import { useContext } from "react";
 import AuthContext from "../context/AuthContext";
 
-const Navbar = () => {
-  const { logout, token } = useContext(AuthContext);
+function Navbar() {
+  const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
-
-  const [menuOpen, setMenuOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
-    setMenuOpen(false);
     navigate("/login");
   };
 
-  const navLinkClass = ({ isActive }) =>
-    isActive
-      ? "text-yellow-200 font-bold"
-      : "hover:text-green-200";
-
-  const handleNavigation = () => {
-    setMenuOpen(false);
-  };
-
   return (
-    <nav className="bg-green-600 text-white px-4 py-4">
-      <div className="flex items-center justify-between">
-        {/* AgriVision Logo */}
-        <Link to="/" className="text-2xl font-bold">
-          🌱 AgriVision
-        </Link>
+    <nav style={styles.navbar}>
+      <Link to="/" style={styles.logo}>
+        🌱 AgriVision AI
+      </Link>
 
-        {/* Mobile Menu Button */}
-        <button
-          type="button"
-          onClick={() => setMenuOpen(!menuOpen)}
-          className="sm:hidden text-2xl"
-          aria-label="Toggle navigation menu"
-        >
-          ☰
-        </button>
+      <div style={styles.links}>
+        <Link to="/" style={styles.link}>Home</Link>
 
-        {/* Desktop Navigation */}
-        <div className="hidden sm:flex flex-wrap gap-4 items-center">
-          <NavLink to="/" className={navLinkClass}>
-            Home
-          </NavLink>
+        {user && (
+          <>
+            <Link to="/dashboard" style={styles.link}>Dashboard</Link>
+            <Link to="/disease" style={styles.link}>Disease</Link>
+            <Link to="/disease-history" style={styles.link}>History</Link>
+            <Link to="/weather" style={styles.link}>Weather</Link>
+            <Link to="/mandi" style={styles.link}>Mandi</Link>
+            <Link to="/fertilizer" style={styles.link}>Fertilizer</Link>
+            <Link to="/profile" style={styles.link}>Profile</Link>
+          </>
+        )}
 
-          <NavLink to="/dashboard" className={navLinkClass}>
-            Dashboard
-          </NavLink>
-
-          <NavLink to="/disease" className={navLinkClass}>
-            Disease
-          </NavLink>
-
-          <NavLink to="/weather" className={navLinkClass}>
-            Weather
-          </NavLink>
-
-          <NavLink to="/mandi" className={navLinkClass}>
-            Mandi
-          </NavLink>
-
-          <NavLink to="/profile" className={navLinkClass}>
-            Profile
-          </NavLink>
-
-          {token ? (
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="hover:text-green-200"
-            >
-              Logout
-            </button>
-          ) : (
-            <>
-              <NavLink to="/login" className={navLinkClass}>
-                Login
-              </NavLink>
-
-              <NavLink to="/register" className={navLinkClass}>
-                Register
-              </NavLink>
-            </>
-          )}
-        </div>
+        {!user ? (
+          <>
+            <Link to="/login" style={styles.link}>Login</Link>
+            <Link to="/register" style={styles.link}>Register</Link>
+          </>
+        ) : (
+          <button onClick={handleLogout} style={styles.button}>
+            Logout
+          </button>
+        )}
       </div>
-
-      {/* Mobile Navigation */}
-      {menuOpen && (
-        <div className="sm:hidden flex flex-col gap-3 mt-4">
-          <NavLink
-            to="/"
-            onClick={handleNavigation}
-            className={navLinkClass}
-          >
-            Home
-          </NavLink>
-
-          <NavLink
-            to="/dashboard"
-            onClick={handleNavigation}
-            className={navLinkClass}
-          >
-            Dashboard
-          </NavLink>
-
-          <NavLink
-            to="/disease"
-            onClick={handleNavigation}
-            className={navLinkClass}
-          >
-            Disease
-          </NavLink>
-
-          <NavLink
-            to="/weather"
-            onClick={handleNavigation}
-            className={navLinkClass}
-          >
-            Weather
-          </NavLink>
-
-          <NavLink
-            to="/mandi"
-            onClick={handleNavigation}
-            className={navLinkClass}
-          >
-            Mandi
-          </NavLink>
-
-          <NavLink
-            to="/profile"
-            onClick={handleNavigation}
-            className={navLinkClass}
-          >
-            Profile
-          </NavLink>
-
-          {token ? (
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="text-left hover:text-green-200"
-            >
-              Logout
-            </button>
-          ) : (
-            <>
-              <NavLink
-                to="/login"
-                onClick={handleNavigation}
-                className={navLinkClass}
-              >
-                Login
-              </NavLink>
-
-              <NavLink
-                to="/register"
-                onClick={handleNavigation}
-                className={navLinkClass}
-              >
-                Register
-              </NavLink>
-            </>
-          )}
-        </div>
-      )}
     </nav>
   );
+}
+
+const styles = {
+  navbar: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: "12px",
+    padding: "15px 25px",
+    backgroundColor: "#237a3b",
+  },
+
+  logo: {
+    color: "white",
+    fontSize: "22px",
+    fontWeight: "bold",
+    textDecoration: "none",
+  },
+
+  links: {
+    display: "flex",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: "15px",
+  },
+
+  link: {
+    color: "white",
+    textDecoration: "none",
+    fontSize: "14px",
+    fontWeight: "500",
+  },
+
+  button: {
+    backgroundColor: "white",
+    color: "#237a3b",
+    border: "none",
+    padding: "8px 14px",
+    borderRadius: "5px",
+    cursor: "pointer",
+    fontWeight: "bold",
+  },
 };
 
 export default Navbar;

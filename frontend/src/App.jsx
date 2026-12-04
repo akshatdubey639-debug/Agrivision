@@ -11,6 +11,7 @@ import Profile from "./pages/Profile";
 import Login from "./pages/Login";
 import Register from "./pages/register";
 import Fertilizer from "./pages/Fertilizer";
+import Irrigation from "./pages/Irrigation";
 
 import { AuthProvider } from "./context/AuthContext";
 import Navbar from "./components/Navbar";
@@ -28,21 +29,12 @@ function App() {
 
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/disease" element={<Disease />} />
-
-          <Route
-            path="/disease-history"
-            element={<DiseaseHistory />}
-          />
-
+          <Route path="/disease-history" element={<DiseaseHistory />} />
           <Route path="/weather" element={<Weather />} />
           <Route path="/mandi" element={<Mandi />} />
+          <Route path="/fertilizer" element={<Fertilizer />} />
+          <Route path="/irrigation" element={<Irrigation />} />
           <Route path="/profile" element={<Profile />} />
-
-          {/* Fertilizer Recommendation */}
-          <Route
-            path="/fertilizer"
-            element={<Fertilizer />}
-          />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
@@ -50,3 +42,4 @@ function App() {
 }
 
 export default App;
+

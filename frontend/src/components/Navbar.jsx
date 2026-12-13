@@ -29,6 +29,7 @@ function Navbar() {
             <Link to="/mandi" style={styles.link}>Mandi</Link>
             <Link to="/fertilizer" style={styles.link}>Fertilizer</Link>
             <Link to="/irrigation" style={styles.link}>Irrigation</Link>
+            <Link to="/expenses" style={styles.link}>Expenses</Link>
             <Link to="/profile" style={styles.link}>Profile</Link>
           </>
         )}

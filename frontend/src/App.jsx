@@ -12,6 +12,7 @@ import Register from "./pages/register";
 import Fertilizer from "./pages/Fertilizer";
 import Irrigation from "./pages/Irrigation";
 import FarmHealth from "./pages/FarmHealth";
+import Expense from "./pages/Expense";
 
 import { AuthProvider } from "./context/AuthContext";
 import Navbar from "./components/Navbar";
@@ -35,6 +36,7 @@ function App() {
           <Route path="/fertilizer" element={<Fertilizer />} />
           <Route path="/irrigation" element={<Irrigation />} />
           <Route path="/farm-health" element={<FarmHealth />} />
+          <Route path="/expenses" element={<Expense />} />
           <Route path="/profile" element={<Profile />} />
         </Routes>
       </BrowserRouter>

@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Home from "./pages/Home";
@@ -12,6 +11,7 @@ import Login from "./pages/Login";
 import Register from "./pages/register";
 import Fertilizer from "./pages/Fertilizer";
 import Irrigation from "./pages/Irrigation";
+import FarmHealth from "./pages/FarmHealth";
 
 import { AuthProvider } from "./context/AuthContext";
 import Navbar from "./components/Navbar";
@@ -34,6 +34,7 @@ function App() {
           <Route path="/mandi" element={<Mandi />} />
           <Route path="/fertilizer" element={<Fertilizer />} />
           <Route path="/irrigation" element={<Irrigation />} />
+          <Route path="/farm-health" element={<FarmHealth />} />
           <Route path="/profile" element={<Profile />} />
         </Routes>
       </BrowserRouter>
@@ -42,4 +43,3 @@ function App() {
 }
 
 export default App;
-
